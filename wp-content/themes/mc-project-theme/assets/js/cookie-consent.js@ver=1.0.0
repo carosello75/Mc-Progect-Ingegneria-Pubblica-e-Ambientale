@@ -1,0 +1,152 @@
+(function () {
+	'use strict';
+
+	var config = window.mcCookieConsent || {};
+	var COOKIE_NAME = config.cookieName || 'mc_cookie_consent';
+	var COOKIE_DAYS = config.cookieDays || 365;
+
+	function getConsent() {
+		var match = document.cookie.match(new RegExp('(?:^|; )' + COOKIE_NAME + '=([^;]*)'));
+		if (!match) {
+			return null;
+		}
+		try {
+			return JSON.parse(decodeURIComponent(match[1]));
+		} catch (e) {
+			return null;
+		}
+	}
+
+	function setConsent(consent) {
+		var value = encodeURIComponent(JSON.stringify(consent));
+		var expires = new Date();
+		expires.setDate(expires.getDate() + COOKIE_DAYS);
+		document.cookie = COOKIE_NAME + '=' + value + '; expires=' + expires.toUTCString() + '; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+		document.documentElement.classList.add('mc-cookie-consent-set');
+		if (consent.functional) {
+			document.documentElement.classList.add('mc-cookie-functional');
+		}
+		if (consent.analytics) {
+			document.documentElement.classList.add('mc-cookie-analytics');
+		}
+		window.dispatchEvent(new CustomEvent('mcCookieConsentUpdated', { detail: consent }));
+	}
+
+	function hideBanner() {
+		var banner = document.getElementById('mc-cookie-banner');
+		if (banner) {
+			banner.hidden = true;
+		}
+	}
+
+	function showBanner() {
+		var banner = document.getElementById('mc-cookie-banner');
+		if (banner) {
+			banner.hidden = false;
+		}
+	}
+
+	function closeModal() {
+		var modal = document.getElementById('mc-cookie-modal');
+		if (modal) {
+			modal.hidden = true;
+		}
+	}
+
+	function openModal() {
+		var modal = document.getElementById('mc-cookie-modal');
+		var functional = document.getElementById('mc-cookie-functional');
+		var analytics = document.getElementById('mc-cookie-analytics');
+		var consent = getConsent();
+
+		if (functional) {
+			functional.checked = consent ? !!consent.functional : false;
+		}
+		if (analytics) {
+			analytics.checked = consent ? !!consent.analytics : false;
+		}
+		if (modal) {
+			modal.hidden = false;
+		}
+	}
+
+	function saveConsent(functional, analytics) {
+		setConsent({
+			necessary: true,
+			functional: !!functional,
+			analytics: !!analytics,
+			timestamp: Date.now()
+		});
+		hideBanner();
+		closeModal();
+	}
+
+	function bindEvents() {
+		var acceptBtn = document.getElementById('mc-cookie-accept');
+		var rejectBtn = document.getElementById('mc-cookie-reject');
+		var prefsBtn = document.getElementById('mc-cookie-prefs');
+		var modalSave = document.getElementById('mc-cookie-modal-save');
+		var modalReject = document.getElementById('mc-cookie-modal-reject');
+		var modalBackdrop = document.getElementById('mc-cookie-modal-backdrop');
+		var openSettings = document.getElementById('mc-open-cookie-settings');
+
+		if (acceptBtn) {
+			acceptBtn.addEventListener('click', function () {
+				saveConsent(true, true);
+			});
+		}
+		if (rejectBtn) {
+			rejectBtn.addEventListener('click', function () {
+				saveConsent(false, false);
+			});
+		}
+		if (prefsBtn) {
+			prefsBtn.addEventListener('click', openModal);
+		}
+		if (modalSave) {
+			modalSave.addEventListener('click', function () {
+				var functional = document.getElementById('mc-cookie-functional');
+				var analytics = document.getElementById('mc-cookie-analytics');
+				saveConsent(functional && functional.checked, analytics && analytics.checked);
+			});
+		}
+		if (modalReject) {
+			modalReject.addEventListener('click', function () {
+				saveConsent(false, false);
+			});
+		}
+		if (modalBackdrop) {
+			modalBackdrop.addEventListener('click', closeModal);
+		}
+		if (openSettings) {
+			openSettings.addEventListener('click', function () {
+				showBanner();
+				openModal();
+			});
+		}
+	}
+
+	function init() {
+		var consent = getConsent();
+		bindEvents();
+
+		if (consent) {
+			document.documentElement.classList.add('mc-cookie-consent-set');
+			if (consent.functional) {
+				document.documentElement.classList.add('mc-cookie-functional');
+			}
+			if (consent.analytics) {
+				document.documentElement.classList.add('mc-cookie-analytics');
+			}
+			hideBanner();
+		} else {
+			showBanner();
+		}
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', init);
+	} else {
+		init();
+	}
+})();

@@ -1,0 +1,101 @@
+/**
+ * MC Project — app installabile (PWA).
+ */
+(function () {
+	'use strict';
+	var cfg = window.mcPwa || {};
+	var html = document.documentElement;
+	var ua = navigator.userAgent || '';
+	var isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+	var isMobile = isIOS || /android|mobile/i.test(ua);
+	var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+	var deferred = null;
+	var KEY = 'mc_pwa_dismissed';
+
+	if ('serviceWorker' in navigator && window.isSecureContext && cfg.sw) {
+		window.addEventListener('load', function () {
+			navigator.serviceWorker.register(cfg.sw, { scope: cfg.scope || '/' }).catch(function () {});
+		});
+	}
+
+	var bar = document.querySelector('.mc-install');
+	var help = document.querySelector('.mc-ios-help');
+	var openers = document.querySelectorAll('.mc-install-open');
+
+	if (standalone) {
+		openers.forEach(function (b) { b.style.display = 'none'; });
+		var sep = document.querySelectorAll('.mc-install-sep');
+		sep.forEach(function (s) { s.style.display = 'none'; });
+		return;
+	}
+
+	function dismissedRecently() {
+		try { return Date.now() - parseInt(localStorage.getItem(KEY) || '0', 10) < 14 * 864e5; } catch (e) { return false; }
+	}
+	function rememberDismiss() {
+		try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+	}
+	function consentDone() { return html.classList.contains('mc-cookie-consent-set') || !document.getElementById('mc-cookie-banner'); }
+
+	function showBar() {
+		if (!bar || !cfg.button || !isMobile || dismissedRecently()) return;
+		if (!consentDone()) {
+			window.addEventListener('mcCookieConsentUpdated', function () { setTimeout(showBar, 1200); }, { once: true });
+			return;
+		}
+		bar.hidden = false;
+		requestAnimationFrame(function () { bar.classList.add('is-visible'); html.classList.add('mc-install-visible'); });
+	}
+	function hideBar() {
+		if (!bar) return;
+		bar.classList.remove('is-visible');
+		html.classList.remove('mc-install-visible');
+		setTimeout(function () { bar.hidden = true; }, 300);
+	}
+
+	function openHelp() {
+		if (!help) return;
+		if (!isIOS) {
+			help.querySelector('h3').textContent = 'Installa l’app';
+			help.querySelector('ol').innerHTML =
+				'<li>Apri il menu del browser (i tre puntini ⋮ in alto a destra)</li>' +
+				'<li>Scegli “Installa app” oppure “Aggiungi a schermata Home”</li>' +
+				'<li>Conferma: l’icona MC Project apparirà sul telefono</li>';
+		}
+		help.hidden = false;
+		html.classList.add('mc-lb-open');
+	}
+	function closeHelp() { if (help) { help.hidden = true; html.classList.remove('mc-lb-open'); } }
+
+	function install() {
+		if (deferred) {
+			deferred.prompt();
+			deferred.userChoice.then(function (r) {
+				if (r && r.outcome === 'accepted') hideBar(); else rememberDismiss();
+				deferred = null;
+			});
+		} else {
+			openHelp();
+		}
+	}
+
+	window.addEventListener('beforeinstallprompt', function (e) {
+		e.preventDefault();
+		deferred = e;
+		setTimeout(showBar, 3000);
+	});
+	window.addEventListener('appinstalled', function () { hideBar(); deferred = null; });
+
+	if (isIOS) setTimeout(showBar, 4000);
+
+	if (bar) {
+		bar.querySelector('.mc-install-btn').addEventListener('click', function () { hideBar(); install(); });
+		bar.querySelector('.mc-install-close').addEventListener('click', function () { rememberDismiss(); hideBar(); });
+	}
+	openers.forEach(function (b) { b.addEventListener('click', install); });
+	if (help) {
+		help.querySelector('.mc-ios-close').addEventListener('click', closeHelp);
+		help.addEventListener('click', function (e) { if (e.target === help) closeHelp(); });
+		document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !help.hidden) closeHelp(); });
+	}
+})();

@@ -1,0 +1,222 @@
+/* ==========================================================================
+   MC Project — Prenotazione appuntamenti
+   ========================================================================== */
+
+.mc-booking {
+	--bk-accent: #0f9d6b;
+	background:
+		radial-gradient(circle at 8% 0%, rgba(14,165,233,0.08), transparent 35%),
+		radial-gradient(circle at 100% 100%, rgba(15,157,107,0.08), transparent 40%),
+		var(--mc-light);
+	scroll-margin-top: 90px;
+}
+.mc-booking-head {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 2rem;
+	margin-bottom: 2.5rem;
+	flex-wrap: wrap;
+}
+.mc-booking-head > div:first-child { max-width: 640px; }
+.mc-booking-head h2 { font-size: clamp(1.75rem, 3vw, 2.375rem); margin-bottom: 0.75rem; letter-spacing: -0.02em; }
+.mc-booking-head p { color: var(--mc-gray); margin: 0; font-size: 1.0625rem; }
+.mc-booking-person {
+	display: flex;
+	align-items: center;
+	gap: 0.875rem;
+	background: var(--mc-white);
+	padding: 0.875rem 1.25rem 0.875rem 0.875rem;
+	border-radius: 999px;
+	box-shadow: var(--mc-shadow);
+}
+.mc-booking-avatar {
+	width: 52px; height: 52px;
+	border-radius: 50%;
+	display: inline-flex; align-items: center; justify-content: center;
+	background: linear-gradient(135deg, var(--mc-primary), var(--bk-accent));
+	color: #fff; font-weight: 800; letter-spacing: 0.04em;
+	position: relative;
+}
+.mc-booking-avatar::after {
+	content: ""; position: absolute; right: 1px; bottom: 1px;
+	width: 13px; height: 13px; border-radius: 50%;
+	background: #22c55e; border: 2px solid #fff;
+}
+.mc-booking-person strong { display: block; color: var(--mc-primary); line-height: 1.2; }
+.mc-booking-person small { color: var(--mc-gray); font-size: 0.8125rem; }
+
+/* App */
+.mc-booking-app {
+	background: var(--mc-white);
+	border-radius: 20px;
+	box-shadow: 0 24px 60px rgba(15, 23, 42, 0.1);
+	border: 1px solid var(--mc-border);
+	padding: 2rem 2.25rem 2.5rem;
+}
+.mc-bk-steps {
+	list-style: none; margin: 0 0 2rem; padding: 0 0 1.5rem;
+	display: flex; gap: 2rem; flex-wrap: wrap;
+	border-bottom: 1px solid var(--mc-border);
+}
+.mc-bk-steps li {
+	display: flex; align-items: center; gap: 0.6rem;
+	font-weight: 600; font-size: 0.9375rem; color: var(--mc-gray);
+}
+.mc-bk-steps span {
+	width: 28px; height: 28px; border-radius: 50%;
+	display: inline-flex; align-items: center; justify-content: center;
+	background: var(--mc-light); border: 1px solid var(--mc-border);
+	font-size: 0.8125rem;
+}
+.mc-bk-steps li.is-active { color: var(--mc-primary); }
+.mc-bk-steps li.is-active span { background: var(--mc-secondary); border-color: var(--mc-secondary); color: #fff; }
+.mc-bk-steps li.is-done span { background: var(--bk-accent); border-color: var(--bk-accent); color: #fff; }
+
+.mc-bk-title { font-size: 1.25rem; margin-bottom: 1.25rem; }
+.mc-bk-panel { animation: bkIn 0.35s ease; }
+@keyframes bkIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Tipi */
+.mc-bk-types { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+.mc-bk-type {
+	text-align: left;
+	background: var(--mc-white);
+	border: 2px solid var(--mc-border);
+	border-radius: 16px;
+	padding: 1.5rem;
+	cursor: pointer;
+	font: inherit;
+	color: var(--mc-dark);
+	transition: all 0.2s ease;
+	display: flex; flex-direction: column; gap: 0.35rem;
+}
+.mc-bk-type:hover { border-color: var(--mc-secondary); transform: translateY(-3px); box-shadow: var(--mc-shadow); }
+.mc-bk-type.is-selected { border-color: var(--mc-secondary); background: rgba(14,165,233,0.05); }
+.mc-bk-type strong { font-size: 1.0625rem; color: var(--mc-primary); }
+.mc-bk-type small { color: var(--mc-gray); font-size: 0.875rem; }
+.mc-bk-type-icon {
+	width: 50px; height: 50px; border-radius: 14px; margin-bottom: 0.75rem;
+	display: inline-flex; align-items: center; justify-content: center;
+	background: rgba(14,165,233,0.1); color: var(--mc-secondary);
+}
+.mc-bk-type[data-type="video"] .mc-bk-type-icon { background: rgba(15,157,107,0.1); color: var(--bk-accent); }
+.mc-bk-type[data-type="phone"] .mc-bk-type-icon { background: rgba(26,54,93,0.08); color: var(--mc-primary); }
+
+.mc-bk-back {
+	background: none; border: 0; padding: 0; margin-bottom: 1.25rem;
+	font: inherit; font-weight: 600; font-size: 0.875rem;
+	color: var(--mc-secondary); cursor: pointer;
+}
+.mc-bk-back:hover { color: var(--mc-primary); }
+
+/* Calendario */
+.mc-bk-cal-wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 2.5rem; }
+.mc-bk-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.mc-bk-month { font-family: var(--mc-font-heading); font-size: 1.125rem; color: var(--mc-primary); text-transform: capitalize; }
+.mc-bk-nav {
+	width: 38px; height: 38px; border-radius: 10px;
+	border: 1px solid var(--mc-border); background: var(--mc-white);
+	font-size: 1.25rem; line-height: 1; cursor: pointer; color: var(--mc-primary);
+	transition: all 0.2s ease;
+}
+.mc-bk-nav:hover:not(:disabled) { background: var(--mc-primary); color: #fff; border-color: var(--mc-primary); }
+.mc-bk-nav:disabled { opacity: 0.35; cursor: default; }
+.mc-bk-dow, .mc-bk-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.4rem; }
+.mc-bk-dow span { text-align: center; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mc-gray); padding-bottom: 0.4rem; }
+.mc-bk-day {
+	aspect-ratio: 1;
+	display: flex; align-items: center; justify-content: center;
+	border-radius: 12px; font-size: 0.9375rem;
+	color: #b6c0cc; border: 0; background: transparent; font-family: inherit;
+	position: relative;
+}
+.mc-bk-day.is-empty { visibility: hidden; }
+.mc-bk-day.is-loading { background: var(--mc-light); animation: bkPulse 1.2s ease-in-out infinite; color: transparent; }
+@keyframes bkPulse { 50% { opacity: 0.5; } }
+.mc-bk-day.is-available {
+	color: var(--mc-primary); font-weight: 700;
+	background: rgba(14,165,233,0.08); cursor: pointer;
+	transition: all 0.15s ease;
+}
+.mc-bk-day.is-available::after {
+	content: ""; position: absolute; bottom: 7px; left: 50%;
+	width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%;
+	background: var(--bk-accent);
+}
+.mc-bk-day.is-available:hover { background: rgba(14,165,233,0.18); }
+.mc-bk-day.is-selected { background: var(--mc-secondary) !important; color: #fff; box-shadow: 0 8px 18px rgba(14,165,233,0.35); }
+.mc-bk-day.is-selected::after { background: #fff; }
+.mc-bk-day.is-today:not(.is-selected) { outline: 2px solid var(--mc-border); outline-offset: -2px; }
+.mc-bk-legend { margin: 1rem 0 0; font-size: 0.8125rem; color: var(--mc-gray); display: flex; align-items: center; gap: 0.5rem; }
+.mc-bk-legend .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bk-accent); display: inline-block; }
+
+/* Orari */
+.mc-bk-slots { border-left: 1px solid var(--mc-border); padding-left: 2.5rem; }
+.mc-bk-slots-title { font-size: 1.0625rem; margin-bottom: 1rem; color: var(--mc-primary); }
+.mc-bk-slot-group { margin: 0.5rem 0 0.6rem; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mc-gray); }
+.mc-bk-slot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-bottom: 1rem; }
+.mc-bk-slot {
+	padding: 0.7rem 0.5rem; border-radius: 10px;
+	border: 1.5px solid var(--mc-border); background: var(--mc-white);
+	font: inherit; font-weight: 600; color: var(--mc-primary); cursor: pointer;
+	transition: all 0.15s ease;
+}
+.mc-bk-slot:hover { border-color: var(--mc-secondary); background: var(--mc-secondary); color: #fff; transform: translateY(-2px); }
+.mc-bk-empty { color: var(--mc-gray); font-size: 0.9375rem; grid-column: 1 / -1; }
+
+/* Riepilogo + form */
+.mc-bk-summary {
+	display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;
+	padding: 1.25rem 1.5rem; margin-bottom: 1.75rem;
+	background: linear-gradient(120deg, rgba(14,165,233,0.07), rgba(15,157,107,0.07));
+	border-radius: 14px; border: 1px solid var(--mc-border);
+}
+.mc-bk-summary small { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mc-gray); }
+.mc-bk-summary strong { color: var(--mc-primary); }
+.mc-bk-form .form-privacy label span { line-height: 1.5; }
+.mc-hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.bk-phone-req { visibility: hidden; }
+.mc-bk-error {
+	background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
+	border-radius: 10px; padding: 0.75rem 1rem; font-size: 0.9375rem;
+}
+.mc-bk-submit.is-loading { opacity: 0.7; pointer-events: none; }
+.mc-bk-submit.is-loading::after {
+	content: ""; width: 16px; height: 16px; border-radius: 50%;
+	border: 2px solid rgba(255,255,255,0.5); border-top-color: #fff;
+	animation: bkSpin 0.7s linear infinite;
+}
+@keyframes bkSpin { to { transform: rotate(360deg); } }
+
+/* Conferma */
+.mc-bk-done { text-align: center; padding: 1.5rem 0 0.5rem; }
+.mc-bk-done-icon {
+	width: 72px; height: 72px; border-radius: 50%;
+	display: inline-flex; align-items: center; justify-content: center;
+	background: var(--bk-accent); color: #fff; margin-bottom: 1.25rem;
+	box-shadow: 0 0 0 10px rgba(15,157,107,0.15);
+}
+.mc-bk-done h3 { font-size: 1.5rem; }
+.mc-bk-done-body { max-width: 520px; margin: 0 auto 1.5rem; color: var(--mc-dark); }
+.mc-bk-done-body a { word-break: break-all; font-weight: 600; }
+.mc-bk-muted { color: var(--mc-gray); font-size: 0.9375rem; }
+
+/* Avviso modulo contatti inviato */
+.mc-form-notice {
+	background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;
+	border-radius: 10px; padding: 0.875rem 1rem; margin-bottom: 1.25rem; font-weight: 500;
+}
+
+@media (max-width: 900px) {
+	.mc-bk-cal-wrap { grid-template-columns: 1fr; gap: 2rem; }
+	.mc-bk-slots { border-left: 0; padding-left: 0; border-top: 1px solid var(--mc-border); padding-top: 1.5rem; }
+}
+@media (max-width: 600px) {
+	.mc-booking-app { padding: 1.5rem 1.1rem 2rem; border-radius: 16px; }
+	.mc-bk-steps { gap: 1rem; }
+	.mc-bk-steps li { font-size: 0.8125rem; }
+	.mc-bk-summary { grid-template-columns: 1fr; gap: 0.6rem; }
+	.mc-bk-slot-grid { grid-template-columns: repeat(3, 1fr); }
+	.mc-bk-day { border-radius: 9px; font-size: 0.875rem; }
+}

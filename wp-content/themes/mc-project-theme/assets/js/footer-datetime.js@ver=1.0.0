@@ -1,0 +1,67 @@
+/**
+ * Footer — orologio live data/ora
+ */
+(function () {
+	'use strict';
+
+	var widget = document.getElementById('footer-datetime');
+	if (!widget) return;
+
+	var dayEl = document.getElementById('footer-day');
+	var dateEl = document.getElementById('footer-date');
+	var timeEl = document.getElementById('footer-time');
+	var tz = widget.getAttribute('data-timezone') || 'Europe/Rome';
+
+	var dayNames = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+
+	function pad(n) {
+		return n < 10 ? '0' + n : String(n);
+	}
+
+	function tick() {
+		try {
+			var now = new Date();
+			var parts = new Intl.DateTimeFormat('it-IT', {
+				timeZone: tz,
+				weekday: 'long',
+				day: '2-digit',
+				month: '2-digit',
+				year: 'numeric',
+				hour: '2-digit',
+				minute: '2-digit',
+				second: '2-digit',
+				hour12: false
+			}).formatToParts(now);
+
+			var map = {};
+			parts.forEach(function (p) {
+				if (p.type !== 'literal') map[p.type] = p.value;
+			});
+
+			if (dayEl && map.weekday) {
+				dayEl.textContent = map.weekday;
+			}
+			if (dateEl && map.day) {
+				dateEl.textContent = map.day + '/' + map.month + '/' + map.year;
+			}
+			if (timeEl) {
+				var newTime = map.hour + ':' + map.minute + ':' + map.second;
+				if (timeEl.textContent !== newTime) {
+					timeEl.classList.add('is-ticking');
+					timeEl.textContent = newTime;
+					setTimeout(function () {
+						timeEl.classList.remove('is-ticking');
+					}, 200);
+				}
+			}
+		} catch (e) {
+			if (timeEl) {
+				var d = new Date();
+				timeEl.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+			}
+		}
+	}
+
+	tick();
+	setInterval(tick, 1000);
+})();

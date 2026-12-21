@@ -1,0 +1,236 @@
+/**
+ * MC Project — calendario prenotazioni.
+ */
+(function () {
+	'use strict';
+	var cfg = window.mcBooking;
+	var root = document.querySelector('[data-booking]');
+	if (!cfg || !root) return;
+
+	var MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+	var GIORNI = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+
+	var state = { type: null, date: null, time: null, view: null, days: {} };
+	var cache = {};
+
+	function $(sel, ctx) { return (ctx || root).querySelector(sel); }
+	function $$(sel, ctx) { return Array.prototype.slice.call((ctx || root).querySelectorAll(sel)); }
+	function pad(n) { return (n < 10 ? '0' : '') + n; }
+	function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+	function parse(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+	function human(s) { var d = parse(s); return GIORNI[d.getDay()] + ' ' + d.getDate() + ' ' + MESI[d.getMonth()]; }
+	function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+	function typeObj(id) { for (var i = 0; i < cfg.types.length; i++) { if (cfg.types[i].id === id) return cfg.types[i]; } return null; }
+
+	function go(step) {
+		$$('.mc-bk-panel').forEach(function (p) { p.hidden = p.getAttribute('data-step') !== String(step); });
+		$$('.mc-bk-steps li').forEach(function (li) {
+			var n = +li.getAttribute('data-step-ind');
+			li.classList.toggle('is-active', n === step);
+			li.classList.toggle('is-done', n < step);
+		});
+		var top = root.getBoundingClientRect().top + window.pageYOffset - 110;
+		if (window.pageYOffset > top) window.scrollTo({ top: top, behavior: 'smooth' });
+	}
+
+	/* ---------- Step 1 ---------- */
+	$$('.mc-bk-type').forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			state.type = btn.getAttribute('data-type');
+			$$('.mc-bk-type').forEach(function (b) { b.classList.toggle('is-selected', b === btn); });
+			var phoneReq = $('.bk-phone-req');
+			if (phoneReq) phoneReq.style.visibility = state.type === 'phone' ? 'visible' : 'hidden';
+			$('#bk-phone').required = state.type === 'phone';
+			go(2);
+			if (!state.view) {
+				var t = parse(cfg.today);
+				state.view = new Date(t.getFullYear(), t.getMonth(), 1);
+			}
+			loadMonth();
+		});
+	});
+
+	/* ---------- Step 2: calendario ---------- */
+	function monthKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+
+	function loadMonth() {
+		var v = state.view;
+		var first = new Date(v.getFullYear(), v.getMonth(), 1);
+		var last = new Date(v.getFullYear(), v.getMonth() + 1, 0);
+		var today = parse(cfg.today);
+		var max = parse(cfg.lastDay);
+		var from = first < today ? today : first;
+		var to = last > max ? max : last;
+
+		$('.mc-bk-month').textContent = MESI[v.getMonth()] + ' ' + v.getFullYear();
+		$('[data-nav="-1"]').disabled = first <= new Date(today.getFullYear(), today.getMonth(), 1);
+		$('[data-nav="1"]').disabled = last >= max;
+
+		var key = monthKey(v);
+		if (from > to) { state.days = {}; renderGrid(); return; }
+		if (cache[key]) { state.days = cache[key]; renderGrid(); return; }
+
+		renderGrid(true);
+		var url = new URL(cfg.availUrl, window.location.href);
+		url.searchParams.set('from', ymd(from));
+		url.searchParams.set('to', ymd(to));
+		fetch(url.toString(), { credentials: 'same-origin', headers: { 'X-WP-Nonce': cfg.nonce } })
+			.then(function (r) { return r.json(); })
+			.then(function (data) {
+				cache[key] = (data && data.days) || {};
+				if (monthKey(state.view) === key) { state.days = cache[key]; renderGrid(); }
+			})
+			.catch(function () {
+				$('.mc-bk-grid').innerHTML = '<p class="mc-bk-empty">Impossibile caricare le disponibilità. Riprova tra poco.</p>';
+			});
+	}
+
+	function renderGrid(loading) {
+		var grid = $('.mc-bk-grid');
+		var v = state.view;
+		var first = new Date(v.getFullYear(), v.getMonth(), 1);
+		var offset = (first.getDay() + 6) % 7;
+		var count = new Date(v.getFullYear(), v.getMonth() + 1, 0).getDate();
+		var html = '';
+		for (var i = 0; i < offset; i++) html += '<span class="mc-bk-day is-empty"></span>';
+		for (var d = 1; d <= count; d++) {
+			var s = ymd(new Date(v.getFullYear(), v.getMonth(), d));
+			var has = !loading && state.days[s] && state.days[s].length;
+			var cls = 'mc-bk-day' + (has ? ' is-available' : '') + (s === state.date ? ' is-selected' : '') + (s === cfg.today ? ' is-today' : '') + (loading ? ' is-loading' : '');
+			html += has
+				? '<button type="button" class="' + cls + '" data-date="' + s + '" aria-label="' + human(s) + ', ' + state.days[s].length + ' orari liberi">' + d + '</button>'
+				: '<span class="' + cls + '">' + d + '</span>';
+		}
+		grid.innerHTML = html;
+
+		$$('[data-date]', grid).forEach(function (b) {
+			b.addEventListener('click', function () { selectDate(b.getAttribute('data-date')); });
+		});
+
+		if (!loading && state.date && !state.days[state.date]) {
+			state.date = null;
+		}
+		if (!loading && !state.date) {
+			var firstAvail = Object.keys(state.days).sort()[0];
+			if (firstAvail) { selectDate(firstAvail); return; }
+			$('.mc-bk-slots-title').textContent = 'Nessuna disponibilità in questo mese';
+			$('.mc-bk-slot-list').innerHTML = '<p class="mc-bk-empty">Prova il mese successivo.</p>';
+		}
+	}
+
+	function selectDate(s) {
+		state.date = s;
+		state.time = null;
+		$$('.mc-bk-day').forEach(function (b) { b.classList.toggle('is-selected', b.getAttribute('data-date') === s); });
+		$('.mc-bk-slots-title').textContent = human(s).charAt(0).toUpperCase() + human(s).slice(1);
+		var slots = state.days[s] || [];
+		var mattina = slots.filter(function (t) { return t < '13:00'; });
+		var pomeriggio = slots.filter(function (t) { return t >= '13:00'; });
+		var html = '';
+		[['Mattina', mattina], ['Pomeriggio', pomeriggio]].forEach(function (g) {
+			if (!g[1].length) return;
+			html += '<p class="mc-bk-slot-group">' + g[0] + '</p><div class="mc-bk-slot-grid">';
+			g[1].forEach(function (t) { html += '<button type="button" class="mc-bk-slot" data-time="' + t + '">' + t + '</button>'; });
+			html += '</div>';
+		});
+		var list = $('.mc-bk-slot-list');
+		list.innerHTML = html;
+		$$('[data-time]', list).forEach(function (b) {
+			b.addEventListener('click', function () {
+				state.time = b.getAttribute('data-time');
+				renderSummary();
+				go(3);
+				var n = $('#bk-name');
+				if (n) setTimeout(function () { n.focus({ preventScroll: true }); }, 250);
+			});
+		});
+	}
+
+	$$('[data-nav]').forEach(function (b) {
+		b.addEventListener('click', function () {
+			var dir = +b.getAttribute('data-nav');
+			state.view = new Date(state.view.getFullYear(), state.view.getMonth() + dir, 1);
+			state.date = null;
+			loadMonth();
+		});
+	});
+
+	/* ---------- Step 3 ---------- */
+	function renderSummary() {
+		var t = typeObj(state.type);
+		$('.mc-bk-summary').innerHTML =
+			'<div><small>Tipo</small><strong>' + esc(t ? t.label : '') + '</strong></div>' +
+			'<div><small>Giorno</small><strong>' + esc(human(state.date)) + '</strong></div>' +
+			'<div><small>Orario</small><strong>' + esc(state.time) + ' · ' + cfg.slot + ' min</strong></div>';
+	}
+
+	$$('[data-go]').forEach(function (b) {
+		b.addEventListener('click', function () { go(+b.getAttribute('data-go')); });
+	});
+
+	var form = $('.mc-bk-form');
+	var errBox = $('.mc-bk-error');
+	function showError(msg) { errBox.textContent = msg; errBox.hidden = false; }
+
+	form.addEventListener('submit', function (e) {
+		e.preventDefault();
+		errBox.hidden = true;
+		if (!form.checkValidity()) {
+			var bad = form.querySelector(':invalid');
+			if (bad && bad.name === 'privacy') showError('Per prenotare devi accettare la Privacy Policy.');
+			else if (bad && bad.name === 'phone') showError('Per la telefonata inserisci un numero di telefono.');
+			else showError('Compila i campi obbligatori con dati validi.');
+			if (bad) bad.focus();
+			return;
+		}
+		var btn = $('.mc-bk-submit');
+		btn.disabled = true;
+		btn.classList.add('is-loading');
+		var f = form.elements;
+		var body = {
+			type: state.type, date: state.date, time: state.time,
+			name: f.name.value, email: f.email.value, phone: f.phone.value,
+			notes: f.notes.value, website: f.website.value, privacy: f.privacy.checked
+		};
+		fetch(cfg.bookUrl, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce },
+			body: JSON.stringify(body)
+		})
+			.then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
+			.then(function (res) {
+				btn.disabled = false;
+				btn.classList.remove('is-loading');
+				if (!res.ok || !res.data || !res.data.ok) {
+					showError((res.data && res.data.message) || 'Si è verificato un errore. Riprova.');
+					if (res.data && res.data.code === 'busy') {
+						delete cache[monthKey(state.view)];
+						setTimeout(function () { go(2); loadMonth(); }, 1600);
+					}
+					return;
+				}
+				var d = res.data;
+				var html = '<p><strong>' + esc(d.type) + '</strong><br>' + esc(d.date) + ' alle ' + esc(d.time) + '</p>';
+				if (d.address) html += '<p>📍 ' + esc(d.address) + '</p>';
+				if (d.meet) html += '<p>Link della videochiamata:<br><a href="' + esc(d.meet) + '" target="_blank" rel="noopener">' + esc(d.meet) + '</a></p>';
+				html += '<p class="mc-bk-muted">Abbiamo inviato la conferma a <strong>' + esc(d.email) + '</strong> con l’invito per il tuo calendario.</p>';
+				$('.mc-bk-done-body').innerHTML = html;
+				delete cache[monthKey(state.view)];
+				form.reset();
+				go(4);
+			})
+			.catch(function () {
+				btn.disabled = false;
+				btn.classList.remove('is-loading');
+				showError('Connessione non riuscita. Riprova.');
+			});
+	});
+
+	var restart = $('[data-restart]');
+	if (restart) restart.addEventListener('click', function () {
+		state.type = state.date = state.time = null;
+		$$('.mc-bk-type').forEach(function (b) { b.classList.remove('is-selected'); });
+		go(1);
+	});
+})();

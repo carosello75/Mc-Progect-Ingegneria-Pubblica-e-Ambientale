@@ -1,0 +1,232 @@
+/* ==========================================================================
+   MC Project — Block Patterns Styles
+   ========================================================================== */
+
+/* Hero pattern */
+.mc-pattern-hero {
+	position: relative;
+	min-height: 520px;
+	display: flex;
+	align-items: center;
+	background: linear-gradient(135deg, var(--mc-primary) 0%, var(--mc-dark) 100%);
+	color: #fff;
+	border-radius: 16px;
+	overflow: hidden;
+	padding: 4rem 2rem !important;
+	margin-block: 2rem !important;
+}
+.mc-pattern-hero h1, .mc-pattern-hero h2, .mc-pattern-hero p { color: #fff !important; }
+.mc-pattern-hero .wp-block-button__link { background: var(--mc-btn-bg) !important; color: var(--mc-btn-text) !important; }
+
+.mc-pattern-hero-compact {
+	min-height: 360px;
+	padding: 3rem 2rem !important;
+}
+
+/* Section wrappers */
+.mc-section-dark {
+	background: var(--mc-primary) !important;
+	color: #fff !important;
+	padding: 4rem 2rem !important;
+	border-radius: 16px;
+}
+.mc-section-dark h1, .mc-section-dark h2, .mc-section-dark h3, .mc-section-dark p { color: #fff !important; }
+.mc-section-light {
+	background: var(--mc-light) !important;
+	padding: 4rem 2rem !important;
+	border-radius: 16px;
+}
+
+/* Cards */
+.mc-card {
+	background: #fff;
+	border: 1px solid var(--mc-border);
+	border-radius: 12px;
+	padding: 2rem !important;
+	height: 100%;
+	transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.mc-card:hover {
+	transform: translateY(-4px);
+	box-shadow: var(--mc-shadow-lg);
+}
+.mc-card-icon {
+	width: 48px;
+	height: 48px;
+	background: rgba(14, 165, 233, 0.12);
+	color: var(--mc-secondary);
+	border-radius: 10px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-weight: 800;
+	font-size: 1.125rem;
+	margin-bottom: 1rem;
+}
+.mc-cards-row { gap: 1.5rem !important; }
+
+/* Testimonials */
+.mc-testimonial {
+	background: #fff;
+	border: 1px solid var(--mc-border);
+	border-radius: 16px;
+	padding: 2rem !important;
+	position: relative;
+}
+.mc-testimonial::before {
+	content: '"';
+	position: absolute;
+	top: 0.5rem;
+	left: 1.25rem;
+	font-size: 4rem;
+	line-height: 1;
+	color: var(--mc-secondary);
+	opacity: 0.25;
+	font-family: Georgia, serif;
+}
+.mc-testimonial-stars { color: #f59e0b; letter-spacing: 2px; margin-bottom: 0.75rem; }
+.mc-testimonial-author { font-weight: 700; color: var(--mc-primary); margin-top: 1rem; }
+.mc-testimonial-role { font-size: 0.875rem; color: var(--mc-gray); }
+
+/* CTA */
+.mc-cta-box {
+	background: linear-gradient(135deg, var(--mc-primary), var(--mc-secondary));
+	color: #fff !important;
+	border-radius: 16px;
+	padding: 3rem 2rem !important;
+	text-align: center;
+}
+.mc-cta-box h2, .mc-cta-box p { color: #fff !important; }
+
+/* Stats */
+.mc-stat-number {
+	font-size: 2.5rem;
+	font-weight: 800;
+	color: var(--mc-secondary);
+	line-height: 1;
+}
+.mc-stat-label { color: var(--mc-gray); font-size: 0.9375rem; margin-top: 0.5rem; }
+
+/* Gallery grid */
+.mc-gallery-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+	gap: 1rem;
+}
+.mc-gallery-grid-item {
+	border-radius: 12px;
+	overflow: hidden;
+	aspect-ratio: 4/3;
+	transition: transform 0.3s ease;
+}
+.mc-gallery-grid-item:hover { transform: scale(1.03); }
+.mc-gallery-placeholder {
+	width: 100%;
+	height: 100%;
+	min-height: 160px;
+	background: linear-gradient(135deg, var(--mc-light), var(--mc-border));
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--mc-gray);
+	font-size: 0.875rem;
+	font-weight: 500;
+}
+
+/* Marquee gallery — scroll destra verso sinistra */
+.mc-gallery-marquee {
+	overflow: hidden;
+	width: 100%;
+	padding: 1rem 0;
+	mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+	-webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+}
+.mc-gallery-marquee-track {
+	display: flex;
+	gap: 1.25rem;
+	width: max-content;
+	animation: mc-marquee-scroll 40s linear infinite;
+}
+.mc-gallery-marquee:hover .mc-gallery-marquee-track {
+	animation-play-state: paused;
+}
+.mc-gallery-marquee-item {
+	flex-shrink: 0;
+	width: 280px;
+	border-radius: 12px;
+	overflow: hidden;
+	box-shadow: var(--mc-shadow);
+}
+.mc-gallery-marquee-item .mc-gallery-placeholder { min-height: 180px; }
+@keyframes mc-marquee-scroll {
+	from { transform: translateX(0); }
+	to { transform: translateX(-50%); }
+}
+
+/* FAQ */
+.mc-faq-item {
+	border: 1px solid var(--mc-border);
+	border-radius: 10px;
+	padding: 1.25rem 1.5rem !important;
+	margin-bottom: 0.75rem !important;
+	background: #fff;
+}
+.mc-faq-item h4 { margin: 0 0 0.5rem; color: var(--mc-primary); }
+
+/* Footer section pattern (in-page) */
+.mc-page-footer-block {
+	background: var(--mc-footer-bg);
+	color: var(--mc-footer-text);
+	border-radius: 16px;
+	padding: 3rem 2rem !important;
+}
+.mc-page-footer-block h3 { color: var(--mc-footer-heading) !important; }
+
+/* Text intro */
+.mc-text-intro { max-width: 720px; margin-inline: auto; text-align: center; }
+.mc-section-title { text-align: center; margin-bottom: 0.5rem; }
+.mc-section-subtitle { text-align: center; color: var(--mc-gray); max-width: 600px; margin: 0 auto 2rem; }
+
+/* Team */
+.mc-team-card { text-align: center; }
+.mc-team-avatar {
+	width: 100px;
+	height: 100px;
+	border-radius: 50%;
+	background: var(--mc-light);
+	margin: 0 auto 1rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--mc-gray);
+	font-size: 0.75rem;
+	border: 3px solid var(--mc-border);
+}
+
+/* Logo partners */
+.mc-partners-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2rem;
+	justify-content: center;
+	align-items: center;
+	opacity: 0.7;
+}
+.mc-partner-logo {
+	padding: 1rem 2rem;
+	background: var(--mc-light);
+	border-radius: 8px;
+	font-weight: 600;
+	color: var(--mc-gray);
+	font-size: 0.875rem;
+}
+
+/* Editor */
+.editor-styles-wrapper .mc-pattern-hero,
+.editor-styles-wrapper .mc-card,
+.editor-styles-wrapper .mc-gallery-marquee { max-width: 100%; }
+
+@media (max-width: 768px) {
+	.mc-pattern-hero { min-height: 400px; padding: 2.5rem 1.5rem !important; }
+	.mc-gallery-marquee-item { width: 220px; }
+}

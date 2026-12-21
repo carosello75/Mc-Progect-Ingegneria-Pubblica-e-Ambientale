@@ -1,0 +1,68 @@
+(function () {
+	'use strict';
+
+	var form = document.getElementById('visure-order-form');
+	if (!form || typeof mcVisure === 'undefined') return;
+
+	var productInput = document.getElementById('visure-product');
+	var slugInput = document.getElementById('visure-slug');
+	var priceInput = document.getElementById('visure-price');
+	var totalEl = document.getElementById('visure-order-total');
+	var checkoutBtn = document.getElementById('visure-checkout-btn');
+	var companyInput = document.getElementById('visure-company');
+	var pivaInput = document.getElementById('visure-piva');
+	var orderSection = document.getElementById('visure-ordine');
+
+	function formatEuro(value) {
+		return '€ ' + parseFloat(value).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+	}
+
+	function selectProduct(slug, title, price) {
+		if (productInput) productInput.value = title;
+		if (slugInput) slugInput.value = slug;
+		if (priceInput) priceInput.value = price;
+		if (totalEl) totalEl.textContent = formatEuro(price);
+		if (checkoutBtn) checkoutBtn.disabled = false;
+
+		document.querySelectorAll('.visure-item').forEach(function (el) {
+			el.classList.toggle('is-selected', el.getAttribute('data-slug') === slug);
+		});
+
+		if (orderSection) {
+			orderSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		}
+	}
+
+	document.querySelectorAll('.visure-order-btn').forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			var item = btn.closest('.visure-item');
+			if (!item) return;
+			selectProduct(
+				item.getAttribute('data-slug'),
+				item.getAttribute('data-title'),
+				item.getAttribute('data-price')
+			);
+		});
+	});
+
+	form.addEventListener('submit', function (e) {
+		e.preventDefault();
+
+		var slug = slugInput ? slugInput.value : '';
+		var price = priceInput ? priceInput.value : '';
+		var company = companyInput ? companyInput.value.trim() : '';
+		var piva = pivaInput ? pivaInput.value.trim() : '';
+
+		if (!slug || !price || !company || !piva) {
+			return;
+		}
+
+		var url = new URL(mcVisure.paymentUrl, window.location.origin);
+		url.searchParams.set('visura', slug);
+		url.searchParams.set('amount', price);
+		url.searchParams.set('ragione_sociale', company);
+		url.searchParams.set('piva', piva);
+
+		window.location.href = url.toString();
+	});
+})();

@@ -1,0 +1,48 @@
+/* MC Project — banner installazione app */
+.mc-install[hidden] { display: none; }
+.mc-install {
+	position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 99990;
+	display: flex; align-items: center; gap: 0.75rem;
+	padding: 0.75rem 0.75rem 0.75rem 0.875rem;
+	background: #fff; border-radius: 16px;
+	box-shadow: 0 18px 50px rgba(15, 23, 42, 0.25);
+	border: 1px solid var(--mc-border, #e2e8f0);
+	transform: translateY(140%); transition: transform 0.35s cubic-bezier(.2,.8,.2,1);
+}
+.mc-install.is-visible { transform: none; }
+.mc-install img { border-radius: 11px; flex: 0 0 44px; box-shadow: 0 2px 8px rgba(15,23,42,.12); }
+.mc-install-text { flex: 1; min-width: 0; line-height: 1.25; }
+.mc-install-text strong { display: block; color: var(--mc-primary, #1a365d); font-size: 0.9375rem; }
+.mc-install-text small { color: var(--mc-gray, #64748b); font-size: 0.75rem; }
+.mc-install-btn {
+	border: 0; border-radius: 10px; padding: 0.6rem 1rem;
+	background: var(--mc-secondary, #0ea5e9); color: #fff; font-weight: 700; font-size: 0.875rem; cursor: pointer;
+}
+.mc-install-close {
+	border: 0; background: transparent; color: var(--mc-gray, #64748b);
+	font-size: 1.5rem; line-height: 1; padding: 0 0.25rem; cursor: pointer;
+}
+.mc-install-visible .whatsapp-float-wrap { bottom: 96px !important; transition: bottom 0.3s ease; }
+@media (min-width: 769px) { .mc-install { left: auto; width: 380px; } }
+
+.mc-ios-help {
+	position: fixed; inset: 0; z-index: 100001;
+	display: flex; align-items: flex-end; justify-content: center;
+	background: rgba(8, 15, 30, 0.6); padding: 1rem;
+}
+.mc-ios-help[hidden] { display: none; }
+.mc-ios-panel {
+	position: relative; width: 100%; max-width: 420px;
+	background: #fff; border-radius: 20px; padding: 1.75rem 1.5rem 1.5rem; text-align: center;
+	animation: iosUp 0.3s ease;
+}
+@keyframes iosUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.mc-ios-panel img { border-radius: 16px; margin: 0 auto 0.75rem; box-shadow: 0 6px 18px rgba(15,23,42,.15); }
+.mc-ios-panel h3 { font-size: 1.25rem; margin-bottom: 1rem; }
+.mc-ios-panel ol { text-align: left; margin: 0; padding-left: 1.25rem; display: grid; gap: 0.75rem; color: var(--mc-dark, #0f172a); }
+.mc-ios-panel ol svg { display: inline-block; vertical-align: -4px; color: var(--mc-secondary, #0ea5e9); }
+.mc-ios-close {
+	position: absolute; top: 0.75rem; right: 0.75rem; width: 36px; height: 36px;
+	border: 0; border-radius: 50%; background: var(--mc-light, #f8fafc); font-size: 1.4rem; cursor: pointer;
+}
+@media (min-width: 769px) { .mc-ios-help { align-items: center; } }

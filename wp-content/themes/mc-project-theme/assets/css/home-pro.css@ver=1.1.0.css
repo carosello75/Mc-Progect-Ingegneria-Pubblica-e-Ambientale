@@ -1,0 +1,417 @@
+/* ==========================================================================
+   MC Project — Homepage professionale (v1.1)
+   ========================================================================== */
+
+:root {
+	--mc-accent: #0f9d6b;          /* verde ambientale */
+	--mc-accent-soft: rgba(15, 157, 107, 0.1);
+	--mc-ink: #0b1f3a;
+}
+
+/* Titoli un po' più decisi */
+.mc-front-page h2 { letter-spacing: -0.02em; }
+.mc-about-pro, .mc-services-pro, .mc-method { padding: 6rem 0; }
+.mc-label-accent { color: var(--mc-accent); }
+.mc-front-page .section-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6rem;
+}
+.mc-front-page .section-label::before {
+	content: "";
+	width: 24px;
+	height: 2px;
+	background: currentColor;
+	border-radius: 2px;
+}
+.mc-front-page .text-center .section-label::after {
+	content: "";
+	width: 24px;
+	height: 2px;
+	background: currentColor;
+	border-radius: 2px;
+}
+
+/* Hero: sfumatura più elegante dal basso */
+.mc-front-page .hero::after {
+	content: "";
+	position: absolute;
+	left: 0; right: 0; bottom: 0;
+	height: 140px;
+	background: linear-gradient(to top, rgba(11, 31, 58, 0.55), transparent);
+	pointer-events: none;
+}
+.mc-front-page .hero-content { z-index: 2; }
+
+/* --------------------------------------------------------------------------
+   Fascia numeri (sovrapposta al fondo dell'hero)
+   -------------------------------------------------------------------------- */
+.mc-stats {
+	position: relative;
+	z-index: 5;
+	margin-top: -64px;
+}
+.mc-stats-grid {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	background: var(--mc-white);
+	border-radius: 16px;
+	box-shadow: 0 20px 50px rgba(11, 31, 58, 0.14);
+	overflow: hidden;
+}
+.mc-stat {
+	padding: 2rem 1.5rem;
+	text-align: center;
+	position: relative;
+}
+.mc-stat + .mc-stat::before {
+	content: "";
+	position: absolute;
+	left: 0; top: 25%; bottom: 25%;
+	width: 1px;
+	background: var(--mc-border);
+}
+.mc-stat-number {
+	display: block;
+	font-family: var(--mc-font-heading);
+	font-size: clamp(1.875rem, 3.2vw, 2.5rem);
+	font-weight: 800;
+	line-height: 1.1;
+	color: var(--mc-primary);
+	letter-spacing: -0.02em;
+}
+.mc-stat:nth-child(even) .mc-stat-number { color: var(--mc-accent); }
+.mc-stat-label {
+	display: block;
+	margin-top: 0.35rem;
+	font-size: 0.875rem;
+	font-weight: 500;
+	color: var(--mc-gray);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+/* --------------------------------------------------------------------------
+   Sezione Ingegneria Ambientale
+   -------------------------------------------------------------------------- */
+.mc-about-pro {
+	background:
+		radial-gradient(circle at 92% 12%, rgba(15, 157, 107, 0.07), transparent 40%),
+		var(--mc-light);
+}
+.mc-about-grid {
+	display: grid;
+	grid-template-columns: 1.05fr 0.95fr;
+	gap: 4.5rem;
+	align-items: center;
+}
+.mc-about-title {
+	font-size: clamp(1.875rem, 3.4vw, 2.625rem);
+	font-weight: 800;
+	margin-bottom: 1.25rem;
+	color: var(--mc-ink);
+}
+.mc-about-pro .about-preview-content {
+	font-size: 1.0625rem;
+	line-height: 1.75;
+}
+.mc-checklist {
+	list-style: none;
+	margin: 0 0 2rem;
+	padding: 0;
+	display: grid;
+	gap: 0.85rem;
+}
+.mc-checklist li {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.75rem;
+	font-weight: 500;
+	color: var(--mc-dark);
+}
+.mc-check {
+	flex: 0 0 24px;
+	width: 24px;
+	height: 24px;
+	margin-top: 1px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	background: var(--mc-accent);
+	color: #fff;
+}
+.mc-about-actions { display: flex; flex-wrap: wrap; gap: 0.875rem; }
+
+/* Foto con cornice e badge */
+.mc-about-media {
+	position: relative;
+	padding: 0 0 2rem 2rem;
+}
+.mc-about-frame {
+	position: absolute;
+	left: 0; bottom: 0;
+	width: 72%;
+	height: 72%;
+	border-radius: 20px;
+	background:
+		repeating-linear-gradient(45deg, rgba(15,157,107,0.18) 0 2px, transparent 2px 12px);
+	border: 2px solid rgba(15, 157, 107, 0.35);
+}
+.mc-about-photo {
+	position: relative;
+	border-radius: 20px;
+	overflow: hidden;
+	box-shadow: 0 30px 60px rgba(11, 31, 58, 0.22);
+	aspect-ratio: 4 / 5;
+	max-height: 600px;
+	margin-left: auto;
+}
+.mc-about-photo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform 1.2s ease;
+}
+.mc-about-media:hover .mc-about-photo img { transform: scale(1.04); }
+.mc-about-badge {
+	position: absolute;
+	left: 0;
+	bottom: 3.5rem;
+	display: flex;
+	align-items: center;
+	gap: 0.875rem;
+	padding: 1rem 1.25rem;
+	background: var(--mc-white);
+	border-radius: 14px;
+	box-shadow: 0 18px 40px rgba(11, 31, 58, 0.18);
+	max-width: 260px;
+	animation: mcFloat 5s ease-in-out infinite;
+}
+.mc-about-badge-icon {
+	flex: 0 0 48px;
+	width: 48px;
+	height: 48px;
+	border-radius: 12px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--mc-accent-soft);
+	color: var(--mc-accent);
+}
+.mc-about-badge strong {
+	display: block;
+	font-family: var(--mc-font-heading);
+	font-size: 1.625rem;
+	line-height: 1;
+	color: var(--mc-ink);
+}
+.mc-about-badge small {
+	display: block;
+	margin-top: 0.25rem;
+	font-size: 0.8125rem;
+	line-height: 1.35;
+	color: var(--mc-gray);
+}
+@keyframes mcFloat {
+	0%, 100% { transform: translateY(0); }
+	50% { transform: translateY(-8px); }
+}
+
+/* --------------------------------------------------------------------------
+   Servizi con icone
+   -------------------------------------------------------------------------- */
+.mc-services-pro { background: var(--mc-white); }
+.mc-services-pro .services-grid {
+	grid-template-columns: repeat(3, 1fr);
+	gap: 1.5rem;
+	margin-top: 3rem;
+}
+.mc-services-pro .service-card {
+	position: relative;
+	padding: 2.25rem 2rem;
+	border-radius: 16px;
+	overflow: hidden;
+}
+.mc-services-pro .service-card::before {
+	content: "";
+	position: absolute;
+	left: 0; top: 0;
+	height: 3px;
+	width: 0;
+	background: linear-gradient(90deg, var(--mc-secondary), var(--mc-accent));
+	transition: width 0.45s ease;
+}
+.mc-services-pro .service-card:hover::before { width: 100%; }
+.mc-services-pro .service-card:hover { border-color: transparent; }
+.mc-services-pro .service-icon {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 1.5rem;
+}
+.mc-service-icon {
+	width: 56px;
+	height: 56px;
+	border-radius: 14px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(14, 165, 233, 0.1);
+	color: var(--mc-secondary);
+	transition: all 0.3s ease;
+}
+.service-card:nth-child(even) .mc-service-icon {
+	background: var(--mc-accent-soft);
+	color: var(--mc-accent);
+}
+.service-card:hover .mc-service-icon {
+	background: var(--mc-primary);
+	color: #fff;
+	transform: rotate(-6deg);
+}
+.mc-service-index {
+	font-family: var(--mc-font-heading);
+	font-size: 2rem;
+	font-weight: 800;
+	color: var(--mc-border);
+	line-height: 1;
+}
+.mc-services-pro .service-card h3 { font-size: 1.1875rem; color: var(--mc-ink); }
+.mc-services-pro .service-card p { line-height: 1.65; }
+
+/* --------------------------------------------------------------------------
+   Metodo di lavoro
+   -------------------------------------------------------------------------- */
+.mc-method {
+	background: linear-gradient(135deg, var(--mc-ink) 0%, var(--mc-primary) 100%);
+	color: rgba(255, 255, 255, 0.82);
+	position: relative;
+	overflow: hidden;
+}
+.mc-method::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background-image:
+		linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+		linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+	background-size: 48px 48px;
+	pointer-events: none;
+}
+.mc-method .container { position: relative; }
+.mc-method h2 { color: #fff; max-width: 720px; margin-left: auto; margin-right: auto; }
+.mc-method .mc-label-accent { color: #4ade80; }
+.mc-steps {
+	list-style: none;
+	margin: 3.5rem 0 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 2rem;
+	counter-reset: none;
+	position: relative;
+}
+.mc-steps::before {
+	content: "";
+	position: absolute;
+	top: 28px;
+	left: 12%;
+	right: 12%;
+	border-top: 2px dashed rgba(255, 255, 255, 0.2);
+}
+.mc-step { position: relative; text-align: center; }
+.mc-step-num {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 56px;
+	border-radius: 50%;
+	background: var(--mc-accent);
+	color: #fff;
+	font-family: var(--mc-font-heading);
+	font-size: 1.25rem;
+	font-weight: 800;
+	box-shadow: 0 0 0 8px rgba(15, 157, 107, 0.2);
+	margin-bottom: 1.5rem;
+}
+.mc-step h3 { color: #fff; font-size: 1.1875rem; margin-bottom: 0.5rem; }
+.mc-step p { margin: 0; font-size: 0.9375rem; line-height: 1.65; }
+
+/* CTA banner un po' più ricco */
+.mc-front-page .cta-banner {
+	background: linear-gradient(120deg, var(--mc-primary) 0%, #134e6f 55%, var(--mc-accent) 130%);
+	border-radius: 20px;
+}
+
+/* --------------------------------------------------------------------------
+   Animazioni all'ingresso (solo con JS attivo)
+   -------------------------------------------------------------------------- */
+.mc-js .reveal {
+	opacity: 0;
+	transform: translateY(28px);
+	transition: opacity 0.8s ease, transform 0.8s cubic-bezier(.2,.7,.2,1);
+	transition-delay: var(--d, 0ms);
+}
+.mc-js .reveal.is-visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+	.mc-js .reveal { opacity: 1; transform: none; transition: none; }
+	.mc-about-badge { animation: none; }
+}
+
+/* --------------------------------------------------------------------------
+   Responsive
+   -------------------------------------------------------------------------- */
+@media (max-width: 992px) {
+	.mc-about-grid { grid-template-columns: 1fr; gap: 3rem; }
+	.mc-about-media { max-width: 520px; margin: 0 auto; width: 100%; }
+	.mc-services-pro .services-grid { grid-template-columns: repeat(2, 1fr); }
+	.mc-steps { grid-template-columns: repeat(2, 1fr); row-gap: 3rem; }
+	.mc-steps::before { display: none; }
+	.mc-stats-grid { grid-template-columns: repeat(2, 1fr); }
+	.mc-stat:nth-child(3)::before { display: none; }
+	.mc-stat:nth-child(n+3) { border-top: 1px solid var(--mc-border); }
+}
+@media (max-width: 600px) {
+	.mc-about-pro, .mc-services-pro, .mc-method { padding: 4.5rem 0; }
+	.mc-stats { margin-top: -40px; }
+	.mc-stat { padding: 1.5rem 0.75rem; }
+	.mc-services-pro .services-grid { grid-template-columns: 1fr; }
+	.mc-steps { grid-template-columns: 1fr; }
+	.mc-about-media { padding: 0 0 1.5rem 1.25rem; }
+	.mc-about-badge { bottom: 2rem; max-width: 220px; padding: 0.75rem 1rem; }
+}
+
+/* Mappa con consenso */
+.mc-map-consent { position: relative; }
+.mc-map-consent .contact-map { display: block; background: var(--mc-light); }
+.mc-map-placeholder {
+	position: absolute; inset: 0 0 auto 0; height: 450px; z-index: 2;
+	display: flex; flex-direction: column; align-items: center; justify-content: center;
+	gap: 0.5rem; padding: 1.5rem; text-align: center;
+	background:
+		repeating-linear-gradient(0deg, rgba(26,54,93,0.05) 0 1px, transparent 1px 40px),
+		repeating-linear-gradient(90deg, rgba(26,54,93,0.05) 0 1px, transparent 1px 40px),
+		linear-gradient(135deg, #eef6fb, #eef8f3);
+	color: var(--mc-primary);
+}
+.mc-map-placeholder strong { font-size: 1.0625rem; }
+.mc-map-placeholder p { margin: 0 0 0.5rem; color: var(--mc-gray); font-size: 0.875rem; max-width: 380px; }
+.mc-map-placeholder svg { color: var(--mc-accent); }
+.is-map-loaded .mc-map-placeholder { display: none; }
+
+/* Mobile: il menu chiuso non deve allargare la pagina */
+html, body { overflow-x: clip; }
+@media (max-width: 768px) {
+	.header-nav-group {
+		right: 0 !important;
+		transform: translateX(105%);
+		visibility: hidden;
+		transition: transform 0.3s ease, visibility 0.3s ease !important;
+	}
+	.header-nav-group.is-open { transform: none; visibility: visible; }
+}
+.hero .container.hero-content { padding-left: 1.5rem; padding-right: 1.5rem; }
+@media (min-width: 1240px) { .hero .container.hero-content { padding-left: 0; padding-right: 0; } }

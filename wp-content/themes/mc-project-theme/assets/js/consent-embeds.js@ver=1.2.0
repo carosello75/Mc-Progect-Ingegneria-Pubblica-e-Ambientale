@@ -1,0 +1,27 @@
+/**
+ * MC Project — carica la mappa Google solo dopo il consenso.
+ */
+(function () {
+	'use strict';
+	function loadAll() {
+		document.querySelectorAll('iframe[data-consent-src]').forEach(function (f) {
+			if (!f.getAttribute('src')) f.setAttribute('src', f.getAttribute('data-consent-src'));
+			var wrap = f.closest('.map-wrapper');
+			if (wrap) wrap.classList.add('is-map-loaded');
+		});
+	}
+	function hasFunctional() {
+		return document.documentElement.classList.contains('mc-cookie-functional');
+	}
+	function init() {
+		if (hasFunctional()) loadAll();
+		document.querySelectorAll('[data-load-map]').forEach(function (b) {
+			b.addEventListener('click', loadAll);
+		});
+	}
+	window.addEventListener('mcCookieConsentUpdated', function (e) {
+		if (e.detail && e.detail.functional) loadAll();
+	});
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+	else init();
+})();
